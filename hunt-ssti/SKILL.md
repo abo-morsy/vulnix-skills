@@ -139,11 +139,30 @@ When Jinja2 WAFs block `.`, `_`, `[`, or quotes inside `{{ ... }}`:
 ```
 For Node.js **Handlebars** (`{{#with ...}}`) or **Pug** (`#{...}`), probe `#{7*7}` (Pug) or prototype-lookup `{{#with "s" as |string|}}{{#with "e"}}{{#with split as |conslist|}}{{this.pop}}{{this.push (lookup string.sub "constructor")}}{{/with}}{{/with}}{{/with}}` when classic `{{7*7}}` is ignored.
 
+<!-- VULNIX-ADDED: LaTeX / Server-Side Document Generation Injection -->
+### LaTeX & Server-Side Document Generation Injection
+When user-controlled fields (invoices, resumes, certificates, Markdown-to-PDF pipelines) are compiled by `pdflatex`, `xelatex`, `lualatex`, or `pandoc` with LaTeX:
+- **Safe Syntax & File-Read Probing (`\input` / `\include` / `\lstinputlisting`):**
+  - Probe benign TeX macro evaluation or local file inclusion into the rendered PDF:
+    ```tex
+    \input{/etc/hostname}
+    \immediate\openin1=/etc/passwd \read1 to \line \line
+    ```
+  - Check whether the generated PDF renders the included file text or throws a TeX compilation error revealing the compiler path (`TeX Live`, `MiKTeX`, `xelatex`).
+- **Command Execution (`\write18` when `--shell-escape` is enabled):**
+  - Test benign read-only execution or OOB DNS/HTTP verification only when authorized in `scope.md`:
+    ```tex
+    \immediate\write18{id > /tmp/tex_proof.txt}
+    ```
+    Or read the output back into the PDF via `\input{/tmp/tex_proof.txt}` (or trigger an OOB callback if output is not rendered).
+  - Note: By default modern TeX distributions disable unrestricted `\write18` unless `--shell-escape` is passed; if `\write18` is blocked, `\input` / `\openin` local file disclosure may still be exploitable.
+
 <!-- VULNIX-ADDED: Class-specific System One verification criteria -->
 ## Verification (System One)
 
 - **Distinguish Arithmetic/XSS from RCE**: `{{7*7}} -> 49` proves template evaluation (Medium if sandboxed), NOT Critical RCE. Confirm RCE with benign OS output (`uid=...`) or an OOB DNS/HTTP callback.
 - **Echo vs Evaluation Check**: Ensure `49` is evaluated output rather than reflected input or static hint text.
+- **LaTeX / Document-Gen Proof**: For TeX/PDF sinks, confirm rendered file content from `\input` or benign command output from `\write18` inside the compiled document (or OOB callback), not just a TeX syntax error.
 - No finding from this skill is reported as confirmed until it also passes the triage-validation 7-Question Gate.
 
 <!-- VULNIX-ADDED: Authorized scope and class-specific safety boundaries -->

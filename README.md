@@ -4,7 +4,7 @@
 
 **Verification-Gated Offensive Security & Red-Team Skill Library for Multi-Agent Runtimes**
 
-![Skills](https://img.shields.io/badge/Skills-84-blue?style=for-the-badge)
+![Skills](https://img.shields.io/badge/Skills-86-blue?style=for-the-badge)
 ![Agents](https://img.shields.io/badge/Sub--Agents-4%20Roles-purple?style=for-the-badge)
 ![Gate](https://img.shields.io/badge/Verification-System%20One%20%2B%207Q%20Gate-green?style=for-the-badge)
 ![Audit](https://img.shields.io/badge/Validation-0%20Critical%20Failures-brightgreen?style=for-the-badge)
@@ -13,7 +13,7 @@
 
 ---
 
-**Vulnix Skills** is a structured collection of **84** authorized penetration-testing, red-team, and OSINT skills designed for multi-agent orchestration.
+**Vulnix Skills** is a structured collection of **86** authorized penetration-testing, red-team, and OSINT skills designed for multi-agent orchestration.
 
 Unlike generic prompt collections, every skill in this repository enforces a strict **anti-false-positive guarantee**: no finding can be reported as confirmed until it passes **class-specific technical proof (`System One`)** *and* the canonical [`triage-validation`](triage-validation/SKILL.md) **7-Question Gate**.
 
@@ -71,7 +71,7 @@ Every `SKILL.md` in this library follows an identical, runtime-parseable structu
 
 ---
 
-## Complete Skill Catalog (84 Skills)
+## Complete Skill Catalog (86 Skills)
 
 <details open>
 <summary><strong>Orchestration & Methodology (5)</strong></summary>
@@ -105,7 +105,7 @@ Every `SKILL.md` in this library follows an identical, runtime-parseable structu
 </details>
 
 <details>
-<summary><strong>Web & API Vulnerability Hunting (29)</strong></summary>
+<summary><strong>Web & API Vulnerability Hunting (30)</strong></summary>
 
 | Skill | Focus |
 |---|---|
@@ -133,6 +133,7 @@ Every `SKILL.md` in this library follows an identical, runtime-parseable structu
 | [`hunt-race-condition`](hunt-race-condition/SKILL.md) | Single-packet HTTP/2 and Turbo Intruder TOCTOU double-spend testing |
 | [`hunt-rce`](hunt-rce/SKILL.md) | OS command injection, filter bypasses, and blind OOB execution |
 | [`hunt-sqli`](hunt-sqli/SKILL.md) | Error, UNION, boolean, statistical time-blind (`Welch t > 3`), and OOB SQLi |
+| [`hunt-ssi`](hunt-ssi/SKILL.md) | Server-Side Includes (SSI) and Edge Side Includes (ESI) injection (`#echo`, `#include`, `#exec`, `<esi:include>`) |
 | [`hunt-ssrf`](hunt-ssrf/SKILL.md) | Server-side request forgery, IP obfuscation, redirect chains, and IMDS |
 | [`hunt-ssti`](hunt-ssti/SKILL.md) | Server-side template injection across Jinja2, Twig, Freemarker, ERB, and Thymeleaf |
 | [`hunt-websocket`](hunt-websocket/SKILL.md) | Cross-Site WebSocket Hijacking (CSWSH), WS IDOR, and frame injection |
@@ -161,11 +162,12 @@ Every `SKILL.md` in this library follows an identical, runtime-parseable structu
 </details>
 
 <details>
-<summary><strong>Frameworks, Cloud, Containers & Enterprise (17)</strong></summary>
+<summary><strong>Frameworks, Cloud, Containers & Enterprise (18)</strong></summary>
 
 | Skill | Focus |
 |---|---|
 | [`hunt-aspnet`](hunt-aspnet/SKILL.md) | ASP.NET ViewState MAC/encryption, dual-parser differentials, WCF, Telerik, and Sitecore |
+| [`hunt-browser-extension`](hunt-browser-extension/SKILL.md) | MV2/MV3 manifest permissions, `postMessage` / `onMessageExternal` bridges, content-script DOM XSS, and storage secrets |
 | [`hunt-cicd`](hunt-cicd/SKILL.md) | GitHub Actions `pull_request_target`, expression/artifact/cache poisoning, Jenkins, and OIDC |
 | [`hunt-cloud-misconfig`](hunt-cloud-misconfig/SKILL.md) | S3/GCS/Azure Blob, Firebase RTDB, CloudWatch RUM Cognito, and IMDS |
 | [`hunt-k8s`](hunt-k8s/SKILL.md) | K8s API RBAC, kubelet `10250`, `nodes/proxy`, `etcd`, `docker.sock`, and container escapes |
@@ -234,7 +236,7 @@ vulnix-skills/
 ├── reports/
 │   ├── stage6-polish.md
 │   └── stage6b-name-cleanup.md
-└── <84 skill directories>/
+└── <86 skill directories>/
     └── SKILL.md (+ optional references/ & scripts/)
 ```
 
