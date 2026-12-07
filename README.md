@@ -1,33 +1,52 @@
 <div align="center">
 
+![Vulnix Skills Banner](assets/vulnix-banner.png)
+
 # Vulnix Skills
 
 **Verification-Gated Offensive Security & Red-Team Skill Library for Multi-Agent Runtimes**
 
-![Skills](https://img.shields.io/badge/Skills-86-blue?style=for-the-badge)
-![Agents](https://img.shields.io/badge/Sub--Agents-4%20Roles-purple?style=for-the-badge)
-![Gate](https://img.shields.io/badge/Verification-System%20One%20%2B%207Q%20Gate-green?style=for-the-badge)
-![Audit](https://img.shields.io/badge/Validation-0%20Critical%20Failures-brightgreen?style=for-the-badge)
+[![Skills](https://img.shields.io/badge/Skills-86-blue?style=for-the-badge)](README.md#complete-skill-catalog-86-skills)
+[![Agents](https://img.shields.io/badge/Sub--Agents-4%20Roles-purple?style=for-the-badge)](README.md#multi-agent-execution-pipeline)
+[![Gate](https://img.shields.io/badge/Verification-System%20One%20%2B%207Q%20Gate-green?style=for-the-badge)](triage-validation/SKILL.md)
+[![Audit](https://img.shields.io/badge/Validation-0%20Critical%20Failures-brightgreen?style=for-the-badge)](README.md#verification-system-one--the-7-question-gate)
+
+[Why Vulnix](#why-vulnix-skills) · [Architecture](#multi-agent-execution-pipeline) · [Verification Gate](#verification-system-one--the-7-question-gate) · [Stack Dispatch](#stack-matched-dispatch-hunt-dispatch) · [Skill Catalog (86)](#complete-skill-catalog-86-skills) · [Quick Start](#quick-start)
 
 </div>
 
 ---
 
-**Vulnix Skills** is a structured collection of **86** authorized penetration-testing, red-team, and OSINT skills designed for multi-agent orchestration.
+## Why Vulnix Skills?
 
-Unlike generic prompt collections, every skill in this repository enforces a strict **anti-false-positive guarantee**: no finding can be reported as confirmed until it passes **class-specific technical proof (`System One`)** *and* the canonical [`triage-validation`](triage-validation/SKILL.md) **7-Question Gate**.
+Most security prompt collections optimize for *generating payloads* rather than *proving impact*. In autonomous or multi-agent security testing, that produces noisy false positives: reflected HTML-encoded strings reported as XSS, single-request timing jitter reported as Blind SQLi, or unverified internal URLs reported as SSRF.
+
+**Vulnix Skills** solves this with **86 standardized, verification-gated skills** built for multi-agent orchestration:
+
+| Dimension | Generic Security Prompts | **Vulnix Skills** |
+|---|---|---|
+| **Finding Confirmation** | Accepts heuristic or single-response guesses | Requires **System One** class-specific proof + [`triage-validation`](triage-validation/SKILL.md) **7-Question Gate** |
+| **Role Separation** | Single monolithic prompt | Explicit 4-role split: `recon-agent` → `test-agent` → `verification-agent` → `report-agent` |
+| **Scope Safety** | Ad-hoc or easily ignored | Hard-bound to [`scope.md`](scope.example.md) allowlists, rate caps, and non-destructive proof rules |
+| **Blind / Async Bugs** | Speculative claims | Mandatory OOB callbacks, two-account differentials, `0-TTL` DNS rebinding, or Welch `t > 3` stats |
+| **Evidence & Reporting** | Raw unredacted dumps | Redacted, reproducible bundles via [`evidence-hygiene`](evidence-hygiene/SKILL.md) + VRT/CVSS overlays |
 
 ---
 
 ## Multi-Agent Execution Pipeline
 
+![Vulnix Multi-Agent Verification-Gated Pipeline](assets/vulnix-architecture.png)
+
+Every engagement flows from written authorization (`scope.md`) through four specialized sub-agent roles. No finding bypasses `verification-agent`:
+
 ```mermaid
 flowchart LR
     S["scope.md + Target"] --> O["Orchestration Layer<br/>(bug-bounty / hunt-dispatch)"]
     O --> R["recon-agent<br/>Discovery & Fingerprinting"]
-    R --> T["test-agent<br/>Active Payload Execution"]
+    R --> T["test-agent<br/>86 Hypothesis-Driven Skills"]
     T --> V["verification-agent<br/>System One + 7-Question Gate"]
-    V -- "PASS (Confirmed)" --> P["report-agent<br/>Deliverable Generation"]
+    V -- "PASS (Confirmed)" --> E["evidence-hygiene<br/>Redaction & Repro Bundle"]
+    E --> P["report-agent<br/>Deliverable Generation"]
     V -- "FAIL (Unproven / OOS)" --> K["Kill / Downgrade"]
 ```
 
@@ -37,6 +56,69 @@ flowchart LR
 | **`test-agent`** | Hypothesis-driven payload testing across web, API, auth, cloud, mobile, and Web3 | `hunt-*`, [`security-arsenal`](security-arsenal/SKILL.md), [`web3-audit`](web3-audit/SKILL.md) |
 | **`verification-agent`** | **System One** proof enforcement (OOB callbacks, 2-account diffs, Welch `t > 3`) | [`triage-validation`](triage-validation/SKILL.md), [`exploit-completion`](exploit-completion/SKILL.md), [`evidence-hygiene`](evidence-hygiene/SKILL.md) |
 | **`report-agent`** | Impact-first technical reports, VRT overlays, and red-team executive summaries | [`report-writing`](report-writing/SKILL.md), [`redteam-report-template`](redteam-report-template/SKILL.md), [`bugcrowd-reporting`](bugcrowd-reporting/SKILL.md) |
+
+---
+
+## Verification (System One) & The 7-Question Gate
+
+Before `report-agent` receives any finding, `verification-agent` must pass it through two sequential filters: **class-specific technical proof (`System One`)** and the canonical [`triage-validation`](triage-validation/SKILL.md) **7-Question Gate**.
+
+```mermaid
+flowchart TD
+    C["Candidate Finding from test-agent"] --> S1{"1. System One<br/>Class-Specific Proof Met?"}
+    S1 -- "No" --> D1["Drop / Re-test with Stronger Proof"]
+    S1 -- "Yes" --> Q1{"2. In Scope per scope.md?"}
+    Q1 -- "No" --> D2["Kill (Out of Scope)"]
+    Q1 -- "Yes" --> Q2{"3. Passes 7-Question Gate<br/>(Reproducible, Not Duplicate, Real Impact)?"}
+    Q2 -- "No" --> D3["Downgrade or Retract"]
+    Q2 -- "Yes" --> PS{"4. Pre-Severity Gate<br/>(No Inflated Theoretical Impact)?"}
+    PS -- "Pass" --> R["Redact Secrets (evidence-hygiene)<br/>-> Send to report-agent"]
+```
+
+### Required Proof by Vulnerability Class
+
+| Vulnerability Class | Rejected (False Positive) | Required **System One** Proof |
+|---|---|---|
+| **XSS** ([`hunt-xss`](hunt-xss/SKILL.md)) | `&lt;script&gt;` reflection or `alert(1)` in hint text | Unescaped browser execution with unique canary / OOB browser-UA callback + session capability |
+| **Blind SQLi** ([`hunt-sqli`](hunt-sqli/SKILL.md)) | Single `SLEEP(5)` delay on noisy network | Statistical differential (`Welch t > 3` across paired samples) or OOB DNS/HTTP exfil |
+| **IDOR / BOLA** ([`hunt-idor`](hunt-idor/SKILL.md)) | Guessing `/users/2` returns `200 OK` public profile | Two-account differential proving Account B accesses/mutates Account A's private object |
+| **SSRF** ([`hunt-ssrf`](hunt-ssrf/SKILL.md)) | `200 OK` without backend fetch evidence | Unique OOB Collaborator hit from target ASN, internal banner diff, or `0-TTL` DNS rebinding proof |
+| **SSI / LaTeX** ([`hunt-ssi`](hunt-ssi/SKILL.md), [`hunt-ssti`](hunt-ssti/SKILL.md)) | Literal `<!--#echo...-->` or `\input` echoed back | Evaluated server variable/file output, rendered PDF inclusion, or authorized OOB execution |
+| **Browser Extensions** ([`hunt-browser-extension`](hunt-browser-extension/SKILL.md)) | Broad `host_permissions` in `manifest.json` alone | Working PoC crossing origin/privilege boundary via `postMessage` or `onMessageExternal` |
+| **Web3 / DeFi** ([`web3-audit`](web3-audit/SKILL.md)) | Static analyzer warning without state impact | Deterministic Foundry mainnet-fork PoC demonstrating measurable asset/invariant loss |
+
+---
+
+## Library Coverage & Stack-Matched Dispatch
+
+### 86 Skills Across 8 Security Domains
+
+```mermaid
+pie showData
+    title Vulnix Skills Distribution (86 Total)
+    "Web & API Hunting (30)" : 30
+    "Frameworks, Cloud & Enterprise (18)" : 18
+    "Authentication & Identity (11)" : 11
+    "Reconnaissance & OSINT (10)" : 10
+    "Verification & Reporting (6)" : 6
+    "Orchestration & Methodology (5)" : 5
+    "Mobile & Web3 (4)" : 4
+    "AI / LLM Security (2)" : 2
+```
+
+### Stack-Matched Dispatch (`hunt-dispatch`)
+
+Rather than loading all 86 skills blindly, [`hunt-dispatch`](hunt-dispatch/SKILL.md) inspects the fingerprinted technology stack and routes `test-agent` to the exact high-signal cluster:
+
+| Fingerprinted Stack / Surface | Dispatched Skill Cluster |
+|---|---|
+| **Next.js / Node.js / SPA + Cloud** | [`hunt-nextjs`](hunt-nextjs/SKILL.md), [`hunt-nodejs`](hunt-nodejs/SKILL.md), [`hunt-spa-api`](hunt-spa-api/SKILL.md), [`hunt-cloud-misconfig`](hunt-cloud-misconfig/SKILL.md) |
+| **GraphQL / REST API + OAuth/OIDC** | [`hunt-graphql`](hunt-graphql/SKILL.md), [`hunt-api-misconfig`](hunt-api-misconfig/SKILL.md), [`hunt-idor`](hunt-idor/SKILL.md), [`hunt-oauth`](hunt-oauth/SKILL.md) |
+| **Enterprise Perimeter (SSO / VPN / SharePoint)** | [`hunt-saml`](hunt-saml/SKILL.md), [`hunt-sharepoint`](hunt-sharepoint/SKILL.md), [`enterprise-vpn-attack`](enterprise-vpn-attack/SKILL.md), [`okta-attack`](okta-attack/SKILL.md) |
+| **Spring Boot / ASP.NET / Kubernetes** | [`hunt-springboot`](hunt-springboot/SKILL.md), [`hunt-aspnet`](hunt-aspnet/SKILL.md), [`hunt-k8s`](hunt-k8s/SKILL.md), [`hunt-cicd`](hunt-cicd/SKILL.md) |
+| **AI / LLM & RAG Applications** | [`hunt-llm-ai`](hunt-llm-ai/SKILL.md), [`hunt-rag-vector`](hunt-rag-vector/SKILL.md), [`hunt-ssrf`](hunt-ssrf/SKILL.md) |
+| **Mobile & Browser Clients** | [`apk-redteam-pipeline`](apk-redteam-pipeline/SKILL.md), [`ios-redteam-pipeline`](ios-redteam-pipeline/SKILL.md), [`hunt-browser-extension`](hunt-browser-extension/SKILL.md) |
+| **DeFi / Smart Contracts** | [`web3-audit`](web3-audit/SKILL.md), [`meme-coin-audit`](meme-coin-audit/SKILL.md) |
 
 ---
 
@@ -51,7 +133,7 @@ flowchart LR
    Copy [`scope.example.md`](scope.example.md) to `scope.md` in your engagement workspace and populate authorized domains, CIDRs, rate limits, and exclusions.
 3. **Load by phase or stack:**
    - **Unknown surface / start of engagement:** Load [`bug-bounty`](bug-bounty/SKILL.md) or [`bb-methodology`](bb-methodology/SKILL.md) to route Phase 1 recon.
-   - **Fingerprinted tech stack:** Load [`hunt-dispatch`](hunt-dispatch/SKILL.md) to load the exact 2–3 matching `hunt-*` skills.
+   - **Fingerprinted tech stack:** Load [`hunt-dispatch`](hunt-dispatch/SKILL.md) to load the exact matching `hunt-*` skill cluster.
    - **Red-team engagement governance:** Load [`redteam-mindset`](redteam-mindset/SKILL.md) alongside [`mid-engagement-ir-detection`](mid-engagement-ir-detection/SKILL.md).
 
 ---
@@ -134,8 +216,8 @@ Every `SKILL.md` in this library follows an identical, runtime-parseable structu
 | [`hunt-rce`](hunt-rce/SKILL.md) | OS command injection, filter bypasses, and blind OOB execution |
 | [`hunt-sqli`](hunt-sqli/SKILL.md) | Error, UNION, boolean, statistical time-blind (`Welch t > 3`), and OOB SQLi |
 | [`hunt-ssi`](hunt-ssi/SKILL.md) | Server-Side Includes (SSI) and Edge Side Includes (ESI) injection (`#echo`, `#include`, `#exec`, `<esi:include>`) |
-| [`hunt-ssrf`](hunt-ssrf/SKILL.md) | Server-side request forgery, IP obfuscation, redirect chains, and IMDS |
-| [`hunt-ssti`](hunt-ssti/SKILL.md) | Server-side template injection across Jinja2, Twig, Freemarker, ERB, and Thymeleaf |
+| [`hunt-ssrf`](hunt-ssrf/SKILL.md) | Server-side request forgery, IP obfuscation, redirect chains, `0-TTL` DNS rebinding, and IMDS |
+| [`hunt-ssti`](hunt-ssti/SKILL.md) | Server-side template injection across Jinja2, Twig, Freemarker, ERB, Thymeleaf, and LaTeX/PDF |
 | [`hunt-websocket`](hunt-websocket/SKILL.md) | Cross-Site WebSocket Hijacking (CSWSH), WS IDOR, and frame injection |
 | [`hunt-xss`](hunt-xss/SKILL.md) | Reflected, stored, blind, and mXSS with CSP bypasses |
 | [`hunt-xxe`](hunt-xxe/SKILL.md) | Classic, blind OOB DTD, XInclude, and SVG/DOCX XML external entity injection |
@@ -233,6 +315,9 @@ vulnix-skills/
 ├── CONTRIBUTING.md
 ├── scope.example.md
 ├── LICENSE
+├── assets/
+│   ├── vulnix-banner.png
+│   └── vulnix-architecture.png
 ├── reports/
 │   ├── stage6-polish.md
 │   └── stage6b-name-cleanup.md
